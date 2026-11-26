@@ -1,0 +1,4 @@
+# Internship brief is marked confidential — never commit it.
+*.pdf
+.DS_Store
+firebase-debug.log
