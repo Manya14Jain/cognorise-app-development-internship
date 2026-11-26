@@ -40,3 +40,44 @@ Context: Brief asks to cache the last searched result for offline viewing.
 Decision: One JSON string in `shared_preferences`, overwritten on each success, never on failure.
 Alternatives: sqflite/hive history — rejected: no requirement for history; extra dependency.
 Consequences: A failed search never erases the last good result.
+
+## 2026-11-26 — Notes: images stored inline in Firestore, not Firebase Storage
+Context: The brief suggests Firebase Storage, but new projects need the paid Blaze plan for it;
+the submission must stay entirely free (Spark plan).
+Decision: Downscale on pick (max 1280 px wide, JPEG quality 70), reject anything over 700 KB, and
+store the bytes in the note document as a Firestore `Blob`.
+Alternatives: Firebase Storage — rejected: requires billing. Base64 string — rejected: ~33% bigger
+than raw bytes for the same image, and Firestore has a native bytes type.
+Consequences: One image per note, capped by Firestore's 1 MiB document limit. Every note fetch
+downloads its image, which is fine at this scale. Moving to Storage later only changes the repository.
+
+## 2026-11-26 — Notes: Provider for dependency injection, auth stream as the source of truth
+Context: Screens need FirebaseAuth, Firestore and the current user; tests need fakes instead.
+Decision: `main.dart` provides FirebaseAuth, FirebaseFirestore and `StreamProvider<User?>`. `AuthGate`
+watches the user and creates a `NotesRepository` scoped (and keyed) to that uid.
+Alternatives: Riverpod — rejected: more concepts for the same result in a small app. Calling
+`FirebaseAuth.instance` inside widgets — rejected: untestable without a real Firebase project.
+Consequences: Tests use `MockFirebaseAuth`/`FakeFirebaseFirestore` with the real screens.
+Routes pushed above the scoped provider get the repository through their constructor.
+
+## 2026-11-26 — Notes: don't await Firestore writes in the UI
+Context: A write's Future completes only on server acknowledgement, so offline it can stay pending a long time.
+Decision: The editor closes as soon as the write is issued. Firestore applies it to the local cache,
+and the live list shows it at once. A rejected write is reported later through a snackbar.
+Alternatives: Awaiting with a spinner — rejected: the editor would freeze whenever the device is offline.
+Consequences: Offline edits feel instant and sync when the network returns.
+
+## 2026-11-26 — Notes: client timestamps for ordering
+Context: Notes are ordered by `updatedAt`.
+Decision: The repository writes `Timestamp.fromDate(clock())`; the clock is injected for tests.
+Alternatives: `FieldValue.serverTimestamp()` — rejected: it reads back as null until the server
+acknowledges the write, which breaks ordering for notes written offline.
+Consequences: Ordering trusts device clocks; a badly skewed clock can misorder that device's notes.
+
+## 2026-11-26 — Notes: commit the Firebase client config
+Context: `firebase_options.dart`, `google-services.json` and `GoogleService-Info.plist` contain an API key.
+Decision: Commit them, so a fresh clone runs against the live project with no setup.
+Alternatives: Gitignore them and make reviewers run `flutterfire configure` — rejected: it needs
+access to the Firebase project. These keys only identify the project; Firebase's docs state they are not secrets.
+Consequences: Access control lives in `firestore.rules` (owner-only, field allow-list), not in hiding the key.
+GitHub may still raise a secret-scanning alert for the key; it can be dismissed as "used in tests"/public.

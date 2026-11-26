@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "451493480910",
+    "project_id": "manya-cloud-notes",
+    "storage_bucket": "manya-cloud-notes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:451493480910:android:89dfa82f06df988e3f039f",
+        "android_client_info": {
+          "package_name": "com.manya.cloud_notes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAxWc3f-MQksCM0KwiCy_JpIVwJ4qqbRpo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

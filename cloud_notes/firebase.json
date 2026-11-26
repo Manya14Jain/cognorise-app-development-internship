@@ -1,0 +1,41 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "manya-cloud-notes",
+          "appId": "1:451493480910:android:89dfa82f06df988e3f039f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "manya-cloud-notes",
+          "appId": "1:451493480910:ios:913fb2aa0b218f633f039f",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "manya-cloud-notes",
+          "configurations": {
+            "android": "1:451493480910:android:89dfa82f06df988e3f039f",
+            "ios": "1:451493480910:ios:913fb2aa0b218f633f039f",
+            "web": "1:451493480910:web:a75fd510b2e69c813f039f"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "asia-south1",
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  }
+}

@@ -1,0 +1,6 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  # Generated platform builds vendor plugin sources (and their examples).
+  exclude:
+    - build/**
