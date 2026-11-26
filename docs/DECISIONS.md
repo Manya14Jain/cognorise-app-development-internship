@@ -74,6 +74,15 @@ Alternatives: `FieldValue.serverTimestamp()` — rejected: it reads back as null
 acknowledges the write, which breaks ordering for notes written offline.
 Consequences: Ordering trusts device clocks; a badly skewed clock can misorder that device's notes.
 
+## 2026-11-26 — Chatbot: firebase_ai (Firebase AI Logic) instead of google_generative_ai + API key
+Context: The bonus asks for Gemini inside one of the apps. `google_generative_ai` is deprecated,
+and it needs an API key that would ship inside the app.
+Decision: `firebase_ai` with the Gemini Developer API backend (free tier), added to Cloud Notes,
+which already uses Firebase. Multi-turn context comes from the SDK's `ChatSession`, which resends history.
+Alternatives: AI Studio key in `--dart-define` — rejected: anyone can extract it from an APK or web build.
+Consequences: Gemini must be enabled once in the Firebase console (AI Logic → Get started).
+`ChatController` depends only on a `PromptSender` function, so it is tested without the network.
+
 ## 2026-11-26 — Notes: commit the Firebase client config
 Context: `firebase_options.dart`, `google-services.json` and `GoogleService-Info.plist` contain an API key.
 Decision: Commit them, so a fresh clone runs against the live project with no setup.

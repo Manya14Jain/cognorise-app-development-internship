@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../assistant/chat_screen.dart';
+import '../assistant/gemini_chat.dart';
 import 'note.dart';
 import 'note_editor_screen.dart';
 import 'notes_repository.dart';
@@ -37,6 +39,14 @@ class _NotesListScreenState extends State<NotesListScreen> {
     );
   }
 
+  void _openAssistant() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ChatScreen(sendPrompt: startAssistantChat()),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +55,11 @@ class _NotesListScreenState extends State<NotesListScreen> {
       appBar: AppBar(
         title: const Text('My Notes'),
         actions: [
+          IconButton(
+            tooltip: 'Ask the AI assistant',
+            icon: const Icon(Icons.auto_awesome_rounded),
+            onPressed: _openAssistant,
+          ),
           IconButton(
             tooltip: 'Sign out ${user?.email ?? ''}',
             icon: const Icon(Icons.logout_rounded),
