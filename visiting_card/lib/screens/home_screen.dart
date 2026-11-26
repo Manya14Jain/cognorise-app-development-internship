@@ -7,7 +7,8 @@ import '../widgets/page_scaffold.dart';
 /// Below this width the navigation tiles stack vertically (phones); above it
 /// they sit side by side (tablets, landscape, web).
 const _sideBySideTilesMinWidth = 600.0;
-const _avatarRadius = 56.0;
+const _avatarRadius = 36.0;
+const _heroCornerRadius = 24.0;
 
 /// The card's front: who the owner is, plus a tile for each detail screen.
 class HomeScreen extends StatelessWidget {
@@ -20,9 +21,9 @@ class HomeScreen extends StatelessWidget {
     return PageScaffold(
       child: Column(
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
           _ProfileHeader(profile: profile),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
           const _NavigationTiles(),
         ],
       ),
@@ -30,6 +31,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// The "physical card": a gradient panel with initials, name and headline.
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({required this.profile});
 
@@ -37,45 +39,93 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: _avatarRadius,
-          backgroundColor: colors.primaryContainer,
-          child: Text(
-            profile.initials,
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: colors.onPrimaryContainer,
-              fontWeight: FontWeight.w600,
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_heroCornerRadius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colors.primary, colors.tertiary],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.35),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Decorative light circle, like the foil on a printed card.
+          Positioned(
+            right: -60,
+            top: -60,
+            child: CircleAvatar(
+              radius: 110,
+              backgroundColor: colors.onPrimary.withValues(alpha: 0.08),
             ),
           ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          profile.fullName,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+          _ProfileCardContent(profile: profile),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileCardContent extends StatelessWidget {
+  const _ProfileCardContent({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final onCard = theme.colorScheme.onPrimary;
+    TextStyle? onCardStyle(TextStyle? base, {double opacity = 1}) =>
+        base?.copyWith(color: onCard.withValues(alpha: opacity));
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: _avatarRadius,
+            backgroundColor: onCard,
+            child: Text(
+              profile.initials,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          profile.headline,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(color: colors.primary),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.place_outlined, size: 18, color: colors.outline),
-            const SizedBox(width: 4),
-            Text(profile.location, style: theme.textTheme.bodyMedium),
-          ],
-        ),
-      ],
+          const SizedBox(height: 24),
+          Text(
+            profile.fullName,
+            style: onCardStyle(
+              theme.textTheme.headlineMedium,
+            )?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            profile.headline,
+            style: onCardStyle(theme.textTheme.titleMedium, opacity: 0.85),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Icon(Icons.place_outlined, size: 18, color: onCard),
+              const SizedBox(width: 6),
+              Text(
+                profile.location,
+                style: onCardStyle(theme.textTheme.bodyMedium),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
