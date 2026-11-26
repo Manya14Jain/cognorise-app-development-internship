@@ -19,3 +19,24 @@ Decision: Ship Poppins TTFs as assets (OFL licence included).
 Alternatives: `google_fonts` package — rejected: downloads at runtime, so the first launch
 offline falls back to the system font, and it adds a dependency.
 Consequences: ~600 KB of font assets in the bundle.
+
+## 2026-11-26 — Weather: Open-Meteo instead of OpenWeatherMap
+Context: The brief suggests OpenWeatherMap, which needs an API key; the repo will be public.
+Decision: Use Open-Meteo (free, key-less, CORS-enabled so it also works on web).
+Alternatives: OpenWeatherMap with key via `--dart-define` — rejected: a key compiled into an
+app (especially a web build) is readable by anyone, and reviewers couldn't run it without one.
+Consequences: Two requests per search (geocode, then forecast) instead of one.
+
+## 2026-11-26 — Weather: sealed state class + ChangeNotifier, no state library
+Context: Screen must show loading, success, error and cached-offline states cleanly.
+Decision: `sealed class WeatherState` with four cases; `WeatherController extends ChangeNotifier`
+rendered by `ListenableBuilder`.
+Alternatives: Provider/Riverpod — rejected for one screen with one controller: passing it in
+the constructor is simpler. Booleans like `isLoading`/`error` — rejected: allow impossible combos.
+Consequences: The `switch` in `WeatherScreen` fails to compile if a state is forgotten.
+
+## 2026-11-26 — Weather: cache only the last successful report
+Context: Brief asks to cache the last searched result for offline viewing.
+Decision: One JSON string in `shared_preferences`, overwritten on each success, never on failure.
+Alternatives: sqflite/hive history — rejected: no requirement for history; extra dependency.
+Consequences: A failed search never erases the last good result.
