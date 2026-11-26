@@ -90,3 +90,12 @@ Alternatives: Gitignore them and make reviewers run `flutterfire configure` — 
 access to the Firebase project. These keys only identify the project; Firebase's docs state they are not secrets.
 Consequences: Access control lives in `firestore.rules` (owner-only, field allow-list), not in hiding the key.
 GitHub may still raise a secret-scanning alert for the key; it can be dismissed as "used in tests"/public.
+
+## 2026-11-26 — Chatbot: App Check not enforced for AI Logic
+Context: Firebase began rejecting Gemini requests ("App Check token is invalid") once enforcement was on,
+and the app ships as a sideloaded APK and a web build.
+Decision: Leave App Check unenforced for Firebase AI Logic.
+Alternatives: Enforce with Play Integrity — rejected: it only attests apps installed from the Play Store, so
+every shared APK would fail. reCAPTCHA for web only — rejected: Android would still need a provider.
+Consequences: Someone could spend the project's free Gemini quota. On the Spark plan that can't create a bill.
+Revisit when the app is published to the Play Store.
